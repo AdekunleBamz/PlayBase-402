@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayBase 402 - Game Arcade</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- WalletConnect Modal Styles -->
+    <link rel="stylesheet" href="https://unpkg.com/@walletconnect/modal@2.7.0/dist/index.css">
+</head>
+<body>
+    <!-- Load WalletConnect Ethereum Provider from jsdelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.23.0/dist/index.umd.js"></script>
+    <div class="container">
+        <header>
+            <h1>🎮 PlayBase 402</h1>
+            <p class="subtitle">Pay-per-play arcade on Base Chain</p>
+            <div class="wallet-info" id="walletInfo">
+                <div class="base-app-option" style="background: linear-gradient(135deg, #0052FF 0%, #0052FF 100%); padding: 20px; border-radius: 12px; margin-bottom: 20px; text-align: center; color: white;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 1.2em;">📱 Best Experience: Open in Base App</h3>
+                    <p style="margin: 0 0 15px 0; opacity: 0.9; font-size: 0.9em;">For seamless x402 payments, open this site in Base App's built-in browser</p>
+                    <button id="openBaseApp" class="btn-primary" style="background: white; color: #0052FF; font-weight: bold; margin-right: 10px;">Open in Base App</button>
+                    <button id="showBaseAppQR" class="btn-secondary" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">Show QR Code</button>
+                </div>
+                <p class="wallet-description">💡 Wallet connection is optional - games use x402 payment protocol</p>
+                <button id="connectWallet" class="btn-primary">Connect Wallet (Optional)</button>
+                <div id="walletAddress" class="wallet-address hidden"></div>
+            </div>
+        </header>
+
+        <div class="base-app-qr-modal hidden" id="baseAppQRModal">
+            <div class="modal-content" style="max-width: 400px;">
+                <h2>Scan to Open in Base App</h2>
+                <p style="margin-bottom: 20px; color: #666; font-size: 0.9em;">
+                    Scan this QR code with your phone to open the game in Base App's browser. 
+                    x402 payments will work automatically!
+                </p>
+                <div id="baseAppQRCode" style="text-align: center; margin: 20px 0;">
+                    <!-- QR code will be generated here -->
+                </div>
+                <p style="font-size: 0.85em; color: #999; margin-top: 15px;">
+                    Don't have Base App? <a href="https://base.org/mobile" target="_blank" style="color: #0052FF;">Download it here</a>
+                </p>
+                <button id="closeBaseAppQR" class="btn-secondary" style="margin-top: 20px;">Close</button>
+            </div>
+        </div>
+
+        <div class="wallet-modal hidden" id="walletModal">
+            <div class="modal-content">
+                <h2>Connect Wallet</h2>
+                <p style="margin-bottom: 20px; color: #666;">Choose your preferred wallet to connect</p>
+                <div class="wallet-options">
+                    <button id="connectMetaMask" class="wallet-option">
+                        <span class="wallet-icon">🦊</span>
+                        <div>
+                            <strong>MetaMask</strong>
+                            <p>Browser extension wallet</p>
+                        </div>
+                    </button>
+                    <button id="connectWalletConnectBtn" class="wallet-option">
+                        <span class="wallet-icon">🔗</span>
+                        <div>
+                            <strong>WalletConnect</strong>
+                            <p>Base mobile wallet & other wallets</p>
+                        </div>
+                    </button>
+                    <button id="connectBaseWallet" class="wallet-option">
+                        <span class="wallet-icon">📱</span>
+                        <div>
+                            <strong>Base Mobile Wallet</strong>
+                            <p>Scan QR code with Base app</p>
+                        </div>
+                    </button>
+                </div>
+                <button id="closeWalletModal" class="btn-secondary" style="margin-top: 20px;">Cancel</button>
+            </div>
+        </div>
+
+        <div class="payment-modal hidden" id="paymentModal">
+            <div class="modal-content">
+                <h2>Payment Required</h2>
+                <p>To play this game, please pay <strong id="paymentAmount">0.01 USDC</strong> on Base chain.</p>
+                <div class="payment-details" id="paymentDetails"></div>
+                <button id="payButton" class="btn-primary">Retry Request</button>
+                <button id="cancelPayment" class="btn-secondary">Cancel</button>
+                <div id="paymentStatus" class="payment-status"></div>
+            </div>
+        </div>
+
+        <div class="games-grid">
+            <div class="game-card" data-game="snake">
+                <div class="game-icon">🐍</div>
+                <h3>Snake</h3>
+                <p>Classic snake game</p>
+                <button class="btn-play" onclick="playGame('snake')">Play - 0.01 USDC</button>
+            </div>
+
+            <div class="game-card" data-game="tetris">
+                <div class="game-icon">🧩</div>
+                <h3>Tetris</h3>
+                <p>Falling blocks puzzle</p>
+                <button class="btn-play" onclick="playGame('tetris')">Play - 0.01 USDC</button>
+            </div>
+
+            <div class="game-card" data-game="breakout">
+                <div class="game-icon">🎯</div>
+                <h3>Breakout</h3>
+                <p>Brick breaker game</p>
+                <button class="btn-play" onclick="playGame('breakout')">Play - 0.01 USDC</button>
+            </div>
+
+            <div class="game-card" data-game="memory">
+                <div class="game-icon">🧠</div>
+                <h3>Memory Match</h3>
+                <p>Card matching game</p>
+                <button class="btn-play" onclick="playGame('memory')">Play - 0.01 USDC</button>
+            </div>
+
+            <div class="game-card" data-game="invaders">
+                <div class="game-icon">👾</div>
+                <h3>Space Invaders</h3>
+                <p>Classic shooter</p>
+                <button class="btn-play" onclick="playGame('invaders')">Play - 0.01 USDC</button>
+            </div>
+        </div>
+
+        <div class="game-container hidden" id="gameContainer">
+            <div class="game-header">
+                <h2 id="gameTitle"></h2>
+                <div class="game-controls">
+                    <div class="score">Score: <span id="gameScore">0</span></div>
+                    <button class="btn-secondary" onclick="exitGame()">Exit Game</button>
+                </div>
+            </div>
+            <div id="gameCanvas"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.9.0/dist/ethers.umd.min.js"></script>
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
+
+
